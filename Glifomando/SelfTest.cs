@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 
-namespace XboxADualSense;
+namespace Glifomando;
 
 /// <summary>Prueba con escenas inventadas. Usa fuentes que NO están entre las plantillas del detector.</summary>
 static class SelfTest

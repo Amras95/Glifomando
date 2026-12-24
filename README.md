@@ -1,4 +1,6 @@
-# Xbox a DualSense
+# Glifomando
+
+**Cambia en pantalla los botones de Xbox por los de DualSense (PS5).**
 
 ¿Juegas con un mando DualSense y el juego solo enseña botones de Xbox? Este programa mira la pantalla,
 reconoce los botones de Xbox y dibuja encima los de PlayStation. No modifica el juego.
@@ -15,7 +17,7 @@ reconoce los botones de Xbox y dibuja encima los de PlayStation. No modifica el 
 
 ## Uso
 
-1. Descarga `XboxADualSense.exe` de la sección **Releases**.
+1. Descarga `Glifomando.exe` de la sección **Releases**.
 2. Instala el [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) si no lo tienes.
    Gracias a eso el programa ocupa tan poco.
 3. Pon el juego en **ventana sin bordes** y abre el programa.
@@ -35,15 +37,15 @@ Requiere Windows 10 (versión 2004) o posterior, de 64 bits.
 
 ## Compilar
 
-Con el SDK de .NET 10 instalado, haz doble clic en `compilar.bat`. El programa queda en `exe\XboxADualSense.exe`.
+Con el SDK de .NET 10 instalado, haz doble clic en `compilar.bat`. El programa queda en `exe\Glifomando.exe`.
 
 Opciones para probar:
 
 ```
-XboxADualSense.exe --monitor 2                    usa otro monitor
-XboxADualSense.exe --imagen entrada.png sal.png   convierte una captura guardada
-XboxADualSense.exe --parpadeo captura.png         mide la estabilidad de los iconos
-XboxADualSense.exe --prueba carpeta               comprueba el detector con escenas generadas
+Glifomando.exe --monitor 2                    usa otro monitor
+Glifomando.exe --imagen entrada.png sal.png   convierte una captura guardada
+Glifomando.exe --parpadeo captura.png         mide la estabilidad de los iconos
+Glifomando.exe --prueba carpeta               comprueba el detector con escenas generadas
 ```
 
 ## Cómo funciona

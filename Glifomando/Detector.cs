@@ -3,7 +3,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Numerics;
 
-namespace XboxADualSense;
+namespace Glifomando;
 
 /// <summary>
 /// Busca botones de Xbox en una imagen BGRA.

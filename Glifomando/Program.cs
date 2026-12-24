@@ -1,4 +1,4 @@
-namespace XboxADualSense;
+namespace Glifomando;
 
 static class Program
 {
@@ -25,7 +25,7 @@ static class Program
             var watch = System.Diagnostics.Stopwatch.StartNew();
             var hits = SelfTest.Detect(bmp, detector);
             Console.WriteLine($"{watch.Elapsed.TotalMilliseconds:0.0} ms ({detector.SegmentMs:0.0} en dividir en regiones)");
-            Detector.Debug = Environment.GetEnvironmentVariable("XADS_DEBUG") == "1";
+            Detector.Debug = Environment.GetEnvironmentVariable("GLIFOMANDO_DEBUG") == "1";
             if (Detector.Debug) SelfTest.Detect(bmp, detector);
             foreach (var h in hits) Console.WriteLine(h);
             SelfTest.Annotate(bmp, hits);
@@ -41,8 +41,8 @@ static class Program
         }
         if (args is ["--diagnostico"]) return Diagnose();
 
-        using var single = new Mutex(true, "XboxADualSense", out bool first);
-        if (!first) { MessageBox.Show("Ya está en marcha: mira junto al reloj.", "Xbox a DualSense"); return 1; }
+        using var single = new Mutex(true, "Glifomando", out bool first);
+        if (!first) { MessageBox.Show("Ya está en marcha: mira junto al reloj.", "Glifomando"); return 1; }
 
         var screen = Screen.PrimaryScreen!;
         int m = Array.IndexOf(args, "--monitor");

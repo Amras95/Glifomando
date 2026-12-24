@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 
-namespace XboxADualSense;
+namespace Glifomando;
 
 /// <summary>Copia el monitor a memoria con GDI. No toca el juego: solo lee lo que ya está en pantalla.</summary>
 unsafe sealed class ScreenGrabber : IDisposable
@@ -99,14 +99,14 @@ unsafe class Overlay : Form
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.Manual;
         Bounds = bounds;
-        Text = "Xbox a DualSense";
+        Text = "Glifomando";
 
         pauseItem = new ToolStripMenuItem("Pausar  (Ctrl+Alt+P)", null, (_, _) => TogglePause());
         colourItem = new ToolStripMenuItem("Símbolos de colores", null, (_, _) => { colour = !colour; colourItem!.Checked = colour; redraw = true; }) { Checked = true };
         var menu = new ContextMenuStrip();
         menu.Items.AddRange([pauseItem, colourItem, new ToolStripSeparator(), new ToolStripMenuItem("Salir", null, (_, _) => Close())]);
         icon = MakeIcon();
-        tray = new NotifyIcon { Icon = icon, Text = "Xbox a DualSense", ContextMenuStrip = menu, Visible = true };
+        tray = new NotifyIcon { Icon = icon, Text = "Glifomando", ContextMenuStrip = menu, Visible = true };
     }
 
     protected override CreateParams CreateParams

@@ -1,6 +1,6 @@
 using System.Drawing.Drawing2D;
 
-namespace XboxADualSense;
+namespace Glifomando;
 
 enum Button { A, B, X, Y, LB, RB, LT, RT, LS, RS, View, Menu }
 
