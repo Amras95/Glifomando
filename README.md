@@ -53,6 +53,10 @@ XboxADualSense.exe --prueba carpeta               comprueba el detector con esce
 3. Compara la letra de dentro con plantillas de todo el alfabeto, para descartar las que no son botones.
 4. Dibuja el símbolo en una ventana transparente que deja pasar los clics.
 
+## Apoya el proyecto
+
+Si te ha servido, puedes invitarme a un café: [☕ ko-fi.com/amrasmithandir95](https://ko-fi.com/amrasmithandir95)
+
 ---
 
 Proyecto de aficionado, sin relación con Microsoft, Xbox, Sony ni PlayStation. Hecho con ayuda de Claude.
