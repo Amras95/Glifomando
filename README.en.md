@@ -1,0 +1,72 @@
+# Glifomando
+
+[Español](README.md) · **English**
+
+**Turns the Xbox buttons on your screen into DualSense (PS5) ones.**
+
+Playing with a DualSense but the game only shows Xbox buttons? This program looks at your screen,
+recognises the Xbox buttons and draws the PlayStation ones on top. It does not modify the game.
+
+> [!IMPORTANT]
+> **.NET 10 Desktop Runtime (x64) is required.** It is free and made by Microsoft: **[Download .NET](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe)** ([official page](https://dotnet.microsoft.com/download/dotnet/10.0)).
+> The program will not open without it. In return, it is under 1 MB.
+
+![Before and after](docs/ejemplo.png)
+
+| Xbox | DualSense |
+|---|---|
+| A / B / X / Y | ✕ / ○ / □ / △ |
+| LB / RB | L1 / R1 |
+| LT / RT | L2 / R2 |
+| LS / RS | L3 / R3 |
+| View / Menu | Create / Options |
+
+## How to use it
+
+1. Install the [.NET 10 Desktop Runtime (x64)](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe) if you do not have it.
+2. Download `Glifomando.exe` from [Releases](https://github.com/Amras95/Glifomando/releases/latest).
+3. Set your game to **borderless window** and run the program.
+
+A triangle appears next to the clock: right-click it to pause, switch to white symbols or exit.
+**Ctrl+Alt+P** also pauses it.
+
+The program is shown in Spanish or English, depending on your Windows language.
+
+Requires 64-bit Windows 10 (version 2004) or later.
+
+## Limitations
+
+- Tuned with *Silver Palace* at 1920×1080. Some icons may not be recognised in other games.
+- It does not change the D-pad or stick directions.
+- It can mistake single letters or similar icons outside the game: pause it when you are not playing.
+- The symbols do not show up in screenshots or recordings, because the program hides itself so it does not read its own drawings.
+- It only reads the screen, but some anti-cheat systems may distrust any overlay. Use it at your own risk.
+
+## Building
+
+With the .NET 10 SDK installed, double-click `compilar.bat`. The program ends up in `exe\Glifomando.exe`.
+
+Options (their names are in Spanish):
+
+```
+Glifomando.exe --idioma en                    forces the language (es or en)
+Glifomando.exe --monitor 2                    uses another monitor
+Glifomando.exe --imagen input.png output.png  converts a saved screenshot
+Glifomando.exe --parpadeo screenshot.png      measures how stable the icons are
+Glifomando.exe --prueba folder                checks the detector with generated scenes
+```
+
+## How it works
+
+1. It captures the monitor and splits it into regions of similar colour.
+2. It keeps those shaped like a disc, a ring or a plate.
+3. It compares the letter inside with templates of the whole alphabet, to rule out anything that is not a button.
+4. It draws the symbol on a transparent window that lets clicks through.
+
+## Support the project
+
+If you found it useful, you can buy me a coffee: [☕ ko-fi.com/amrasmithandir95](https://ko-fi.com/amrasmithandir95)
+
+---
+
+Fan project, not affiliated with Microsoft, Xbox, Sony or PlayStation. Made with help from Claude.

@@ -101,10 +101,10 @@ unsafe class Overlay : Form
         Bounds = bounds;
         Text = "Glifomando";
 
-        pauseItem = new ToolStripMenuItem("Pausar  (Ctrl+Alt+P)", null, (_, _) => TogglePause());
-        colourItem = new ToolStripMenuItem("Símbolos de colores", null, (_, _) => { colour = !colour; colourItem!.Checked = colour; redraw = true; }) { Checked = true };
+        pauseItem = new ToolStripMenuItem(Texts.Pause, null, (_, _) => TogglePause());
+        colourItem = new ToolStripMenuItem(Texts.Colours, null, (_, _) => { colour = !colour; colourItem!.Checked = colour; redraw = true; }) { Checked = true };
         var menu = new ContextMenuStrip();
-        menu.Items.AddRange([pauseItem, colourItem, new ToolStripSeparator(), new ToolStripMenuItem("Salir", null, (_, _) => Close())]);
+        menu.Items.AddRange([pauseItem, colourItem, new ToolStripSeparator(), new ToolStripMenuItem(Texts.Exit, null, (_, _) => Close())]);
         icon = MakeIcon();
         tray = new NotifyIcon { Icon = icon, Text = "Glifomando", ContextMenuStrip = menu, Visible = true };
     }
@@ -127,14 +127,14 @@ unsafe class Overlay : Form
         if (!Native.SetWindowDisplayAffinity(Handle, 0x11))
         {
             tray.Visible = false;
-            MessageBox.Show("Hace falta Windows 10 versión 2004 o posterior.", Text);
+            MessageBox.Show(Texts.OldWindows, Text);
             Close();
             return;
         }
         Native.RegisterHotKey(Handle, 1, 0x4003, (uint)Keys.P); // Ctrl+Alt+P
         Render([]);
         new Thread(Loop) { IsBackground = true, Priority = ThreadPriority.BelowNormal }.Start();
-        tray.ShowBalloonTip(3000, Text, "En marcha. Ctrl+Alt+P para pausar.", ToolTipIcon.None);
+        tray.ShowBalloonTip(3000, Text, Texts.Started, ToolTipIcon.None);
     }
 
     protected override void WndProc(ref Message m)

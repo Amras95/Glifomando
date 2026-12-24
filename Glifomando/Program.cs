@@ -4,6 +4,7 @@ static class Program
 {
     /// <summary>
     /// Sin argumentos: arranca el overlay en el monitor principal.
+    ///   --idioma es|en               fuerza el idioma (por defecto, el de Windows)
     ///   --monitor N                  usa otro monitor (1, 2, ...)
     ///   --imagen entrada salida      convierte una captura guardada
     ///   --prueba carpeta             comprueba el detector
@@ -41,8 +42,11 @@ static class Program
         }
         if (args is ["--diagnostico"]) return Diagnose();
 
+        int lang = Array.IndexOf(args, "--idioma");
+        if (lang >= 0 && lang + 1 < args.Length) Texts.Spanish = args[lang + 1] != "en";
+
         using var single = new Mutex(true, "Glifomando", out bool first);
-        if (!first) { MessageBox.Show("Ya está en marcha: mira junto al reloj.", "Glifomando"); return 1; }
+        if (!first) { MessageBox.Show(Texts.AlreadyRunning, "Glifomando"); return 1; }
 
         var screen = Screen.PrimaryScreen!;
         int m = Array.IndexOf(args, "--monitor");

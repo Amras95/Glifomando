@@ -1,9 +1,15 @@
 # Glifomando
 
+**Español** · [English](README.en.md)
+
 **Cambia en pantalla los botones de Xbox por los de DualSense (PS5).**
 
 ¿Juegas con un mando DualSense y el juego solo enseña botones de Xbox? Este programa mira la pantalla,
 reconoce los botones de Xbox y dibuja encima los de PlayStation. No modifica el juego.
+
+> [!IMPORTANT]
+> **Hace falta .NET 10 Desktop Runtime (x64)**, gratuito y de Microsoft: **[Descargar .NET](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe)** ([página oficial](https://dotnet.microsoft.com/download/dotnet/10.0)).
+> Sin él, el programa no se abre. A cambio, ocupa menos de 1 MB.
 
 ![Antes y después](docs/ejemplo.png)
 
@@ -17,13 +23,14 @@ reconoce los botones de Xbox y dibuja encima los de PlayStation. No modifica el 
 
 ## Uso
 
-1. Descarga `Glifomando.exe` de la sección **Releases**.
-2. Instala el [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) si no lo tienes.
-   Gracias a eso el programa ocupa tan poco.
+1. Instala [.NET 10 Desktop Runtime (x64)](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe) si no lo tienes.
+2. Descarga `Glifomando.exe` de [Releases](https://github.com/Amras95/Glifomando/releases/latest).
 3. Pon el juego en **ventana sin bordes** y abre el programa.
 
 Aparece un triángulo junto al reloj: con clic derecho puedes pausarlo, cambiar los símbolos a blanco o salir.
 **Ctrl+Alt+P** también lo pausa.
+
+El programa se muestra en español o en inglés, según el idioma de Windows.
 
 Requiere Windows 10 (versión 2004) o posterior, de 64 bits.
 
@@ -42,6 +49,7 @@ Con el SDK de .NET 10 instalado, haz doble clic en `compilar.bat`. El programa q
 Opciones para probar:
 
 ```
+Glifomando.exe --idioma en                    fuerza el idioma (es o en)
 Glifomando.exe --monitor 2                    usa otro monitor
 Glifomando.exe --imagen entrada.png sal.png   convierte una captura guardada
 Glifomando.exe --parpadeo captura.png         mide la estabilidad de los iconos
