@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+
+# Programa compilado y versiones antiguas
+exe/
+app/
+app_v*/
+
+# Pruebas locales: pueden contener capturas personales
+pruebas/
+diagnostico.png

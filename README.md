@@ -1,0 +1,58 @@
+# Xbox a DualSense
+
+¿Juegas con un mando DualSense y el juego solo enseña botones de Xbox? Este programa mira la pantalla,
+reconoce los botones de Xbox y dibuja encima los de PlayStation. No modifica el juego.
+
+![Antes y después](docs/ejemplo.png)
+
+| Xbox | DualSense |
+|---|---|
+| A / B / X / Y | ✕ / ○ / □ / △ |
+| LB / RB | L1 / R1 |
+| LT / RT | L2 / R2 |
+| LS / RS | L3 / R3 |
+| View / Menu | Create / Options |
+
+## Uso
+
+1. Descarga `XboxADualSense.exe` de la sección **Releases**.
+2. Instala el [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) si no lo tienes.
+   Gracias a eso el programa ocupa tan poco.
+3. Pon el juego en **ventana sin bordes** y abre el programa.
+
+Aparece un triángulo junto al reloj: con clic derecho puedes pausarlo, cambiar los símbolos a blanco o salir.
+**Ctrl+Alt+P** también lo pausa.
+
+Requiere Windows 10 (versión 2004) o posterior, de 64 bits.
+
+## Limitaciones
+
+- Ajustado con *Silver Palace* a 1920×1080. En otros juegos puede no reconocer algunos iconos.
+- No cambia la cruceta ni la dirección de los sticks.
+- Puede confundirse con letras sueltas o iconos parecidos fuera del juego: mejor pausarlo cuando no juegues.
+- Los símbolos no salen en capturas ni grabaciones, porque el programa se oculta para no leerse a sí mismo.
+- Solo lee la pantalla, pero algunos sistemas anti-cheat pueden desconfiar de cualquier overlay. Úsalo bajo tu responsabilidad.
+
+## Compilar
+
+Con el SDK de .NET 10 instalado, haz doble clic en `compilar.bat`. El programa queda en `exe\XboxADualSense.exe`.
+
+Opciones para probar:
+
+```
+XboxADualSense.exe --monitor 2                    usa otro monitor
+XboxADualSense.exe --imagen entrada.png sal.png   convierte una captura guardada
+XboxADualSense.exe --parpadeo captura.png         mide la estabilidad de los iconos
+XboxADualSense.exe --prueba carpeta               comprueba el detector con escenas generadas
+```
+
+## Cómo funciona
+
+1. Captura el monitor y lo divide en regiones de color parecido.
+2. Se queda con las que tienen forma de disco, aro o placa.
+3. Compara la letra de dentro con plantillas de todo el alfabeto, para descartar las que no son botones.
+4. Dibuja el símbolo en una ventana transparente que deja pasar los clics.
+
+---
+
+Proyecto de aficionado, sin relación con Microsoft, Xbox, Sony ni PlayStation. Hecho con ayuda de Claude.
