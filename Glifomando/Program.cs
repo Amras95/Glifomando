@@ -6,6 +6,7 @@ static class Program
     /// Sin argumentos: arranca el overlay en el monitor principal.
     ///   --idioma es|en               fuerza el idioma (por defecto, el de Windows)
     ///   --monitor N                  usa otro monitor (1, 2, ...)
+    ///   --compartir                  arranca con los símbolos visibles al compartir pantalla
     ///   --imagen entrada salida      convierte una captura guardada
     ///   --prueba carpeta             comprueba el detector
     ///   --diagnostico                mira la pantalla una vez y escribe lo que reconoce
@@ -52,7 +53,7 @@ static class Program
         int m = Array.IndexOf(args, "--monitor");
         if (m >= 0 && m + 1 < args.Length && int.TryParse(args[m + 1], out int n) && n >= 1 && n <= Screen.AllScreens.Length)
             screen = Screen.AllScreens[n - 1];
-        var overlay = new Overlay(screen.Bounds, args.Contains("--log"));
+        var overlay = new Overlay(screen.Bounds, args.Contains("--log"), args.Contains("--compartir"));
         if (args.Contains("--congelar")) // pruebas: a los 5 s se congela y a los 9 s se cierra
         {
             var t = new System.Windows.Forms.Timer { Interval = 5000 };

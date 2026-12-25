@@ -34,12 +34,23 @@ The program is shown in Spanish or English, depending on your Windows language.
 
 Requires 64-bit Windows 10 (version 2004) or later.
 
+## Sharing your screen or recording
+
+Normally only you can see the symbols. To let others see them, right-click the triangle and turn on
+**Visible when sharing the screen**. Then:
+
+- **Discord:** share your **entire screen**, not just the game.
+- **OBS:** use **Display Capture**, not "Game Capture" or "Window Capture".
+
+Sharing the entire screen also shows your notifications and chats. On Windows 10 a yellow border may appear
+around the game: Windows adds it. The option turns off when you exit; use `--compartir` to start with it on.
+
 ## Limitations
 
 - Tuned with *Silver Palace* at 1920×1080. Some icons may not be recognised in other games.
 - It does not change the D-pad or stick directions.
 - It can mistake single letters or similar icons outside the game: pause it when you are not playing.
-- The symbols do not show up in screenshots or recordings, because the program hides itself so it does not read its own drawings.
+- The symbols do not show up in screenshots or recordings unless you turn on "Visible when sharing the screen".
 - It only reads the screen, but some anti-cheat systems may distrust any overlay. Use it at your own risk.
 
 ## Building
@@ -51,6 +62,7 @@ Options (their names are in Spanish):
 ```
 Glifomando.exe --idioma en                    forces the language (es or en)
 Glifomando.exe --monitor 2                    uses another monitor
+Glifomando.exe --compartir                    starts visible when sharing the screen
 Glifomando.exe --imagen input.png output.png  converts a saved screenshot
 Glifomando.exe --parpadeo screenshot.png      measures how stable the icons are
 Glifomando.exe --prueba folder                checks the detector with generated scenes
@@ -58,7 +70,7 @@ Glifomando.exe --prueba folder                checks the detector with generated
 
 ## How it works
 
-1. It captures the monitor and splits it into regions of similar colour.
+1. It captures the monitor (or just the game window, when visible for sharing) and splits it into regions of similar colour.
 2. It keeps those shaped like a disc, a ring or a plate.
 3. It compares the letter inside with templates of the whole alphabet, to rule out anything that is not a button.
 4. It draws the symbol on a transparent window that lets clicks through.

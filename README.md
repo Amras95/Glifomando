@@ -34,12 +34,23 @@ El programa se muestra en español o en inglés, según el idioma de Windows.
 
 Requiere Windows 10 (versión 2004) o posterior, de 64 bits.
 
+## Compartir pantalla o grabar
+
+Normalmente los símbolos solo los ves tú. Para que los vean los demás, haz clic derecho en el triángulo y activa
+**Visible al compartir pantalla**. Después:
+
+- **Discord:** comparte la **pantalla entera**, no solo el juego.
+- **OBS:** usa **Captura de pantalla**, no «Captura de juego» ni «Captura de ventana».
+
+Al compartir la pantalla entera también se ven tus notificaciones y chats. En Windows 10 puede aparecer un borde amarillo
+alrededor del juego: lo pone Windows. La opción se apaga al salir; para arrancar con ella, usa `--compartir`.
+
 ## Limitaciones
 
 - Ajustado con *Silver Palace* a 1920×1080. En otros juegos puede no reconocer algunos iconos.
 - No cambia la cruceta ni la dirección de los sticks.
 - Puede confundirse con letras sueltas o iconos parecidos fuera del juego: mejor pausarlo cuando no juegues.
-- Los símbolos no salen en capturas ni grabaciones, porque el programa se oculta para no leerse a sí mismo.
+- Los símbolos no salen en capturas ni grabaciones si no activas «Visible al compartir pantalla».
 - Solo lee la pantalla, pero algunos sistemas anti-cheat pueden desconfiar de cualquier overlay. Úsalo bajo tu responsabilidad.
 
 ## Compilar
@@ -51,6 +62,7 @@ Opciones para probar:
 ```
 Glifomando.exe --idioma en                    fuerza el idioma (es o en)
 Glifomando.exe --monitor 2                    usa otro monitor
+Glifomando.exe --compartir                    arranca visible al compartir pantalla
 Glifomando.exe --imagen entrada.png sal.png   convierte una captura guardada
 Glifomando.exe --parpadeo captura.png         mide la estabilidad de los iconos
 Glifomando.exe --prueba carpeta               comprueba el detector con escenas generadas
@@ -58,7 +70,7 @@ Glifomando.exe --prueba carpeta               comprueba el detector con escenas 
 
 ## Cómo funciona
 
-1. Captura el monitor y lo divide en regiones de color parecido.
+1. Captura el monitor (o solo la ventana del juego, si está visible al compartir) y lo divide en regiones de color parecido.
 2. Se queda con las que tienen forma de disco, aro o placa.
 3. Compara la letra de dentro con plantillas de todo el alfabeto, para descartar las que no son botones.
 4. Dibuja el símbolo en una ventana transparente que deja pasar los clics.

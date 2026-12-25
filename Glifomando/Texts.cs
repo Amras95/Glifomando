@@ -11,6 +11,8 @@ static class Texts
 
     public static string Pause => Pick("Pausar  (Ctrl+Alt+P)", "Pause  (Ctrl+Alt+P)");
     public static string Colours => Pick("Símbolos de colores", "Coloured symbols");
+    public static string Share => Pick("Visible al compartir pantalla", "Visible when sharing the screen");
+    public static string ShareFailed => Pick("Este equipo no permite leer solo la ventana del juego. Los símbolos seguirán ocultos al compartir.", "This PC cannot read just the game window. The symbols will stay hidden when sharing.");
     public static string Exit => Pick("Salir", "Exit");
     public static string Started => Pick("En marcha. Ctrl+Alt+P para pausar.", "Running. Press Ctrl+Alt+P to pause.");
     public static string AlreadyRunning => Pick("Ya está en marcha: mira junto al reloj.", "Already running: look next to the clock.");

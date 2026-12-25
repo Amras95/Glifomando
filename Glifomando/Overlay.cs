@@ -84,17 +84,18 @@ unsafe class Overlay : Form
     readonly Rectangle area;
     readonly bool log;
     readonly NotifyIcon tray;
-    readonly ToolStripMenuItem pauseItem, colourItem;
+    readonly ToolStripMenuItem pauseItem, colourItem, shareItem;
     readonly CancellationTokenSource stop = new();
     readonly Icon icon;
     Bitmap? canvas;
     volatile bool paused, colour = true;
     volatile bool redraw;
+    volatile bool share; // leer solo la ventana del juego, para que los demás programas vean los símbolos
     bool blank = true;
 
-    public Overlay(Rectangle bounds, bool log)
+    public Overlay(Rectangle bounds, bool log, bool share)
     {
-        area = bounds; this.log = log;
+        area = bounds; this.log = log; this.share = share;
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.Manual;
@@ -103,8 +104,9 @@ unsafe class Overlay : Form
 
         pauseItem = new ToolStripMenuItem(Texts.Pause, null, (_, _) => TogglePause());
         colourItem = new ToolStripMenuItem(Texts.Colours, null, (_, _) => { colour = !colour; colourItem!.Checked = colour; redraw = true; }) { Checked = true };
+        shareItem = new ToolStripMenuItem(Texts.Share, null, (_, _) => ToggleShare()) { Checked = share };
         var menu = new ContextMenuStrip();
-        menu.Items.AddRange([pauseItem, colourItem, new ToolStripSeparator(), new ToolStripMenuItem(Texts.Exit, null, (_, _) => Close())]);
+        menu.Items.AddRange([pauseItem, colourItem, shareItem, new ToolStripSeparator(), new ToolStripMenuItem(Texts.Exit, null, (_, _) => Close())]);
         icon = MakeIcon();
         tray = new NotifyIcon { Icon = icon, Text = "Glifomando", ContextMenuStrip = menu, Visible = true };
     }
@@ -154,8 +156,24 @@ unsafe class Overlay : Form
         else redraw = true;
     }
 
+    void ToggleShare()
+    {
+        share = !share;
+        shareItem.Checked = share;
+        // Al activarlo, los símbolos se muestran cuando el hilo de lectura ya mira solo la ventana (ver Loop).
+        if (!share) Native.SetWindowDisplayAffinity(Handle, 0x11);
+    }
+
+    void ShareFailed()
+    {
+        share = false;
+        shareItem.Checked = false;
+        MessageBox.Show(Texts.ShareFailed, Text);
+    }
+
     void Loop()
     {
+        WindowCapture? window = null;
         try
         {
             using var grab = new ScreenGrabber(area);
@@ -169,7 +187,26 @@ unsafe class Overlay : Form
             {
                 if (paused) { tracker.Clear(); shown = []; Thread.Sleep(100); continue; }
                 clock.Restart();
-                if (grab.Grab())
+                if (share && window == null)
+                {
+                    try { window = new WindowCapture(area); }
+                    catch (Exception e) when (e is System.Runtime.InteropServices.COMException or EntryPointNotFoundException or DllNotFoundException)
+                    {
+                        share = false;
+                        BeginInvoke(ShareFailed);
+                        continue;
+                    }
+                    new Span<byte>(grab.Pixels, grab.Bytes).Clear();
+                    BeginInvoke(() => { if (share) Native.SetWindowDisplayAffinity(Handle, 0); });
+                }
+                else if (!share && window != null)
+                {
+                    window.Dispose();
+                    window = null;
+                    Thread.Sleep(60); // que a Windows le dé tiempo a ocultar los símbolos antes de volver a leer la pantalla
+                }
+                if (window != null) window.Grab(grab.Pixels, grab.Stride);
+                if (window != null || grab.Grab())
                 {
                     var now = new ReadOnlySpan<byte>(grab.Pixels, grab.Bytes);
                     if (!now.SequenceEqual(previous))
@@ -192,6 +229,7 @@ unsafe class Overlay : Form
             }
         }
         catch (InvalidOperationException) when (stop.IsCancellationRequested || IsDisposed) { }
+        finally { window?.Dispose(); }
     }
 
     void Render(List<Hit> hits)
