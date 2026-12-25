@@ -56,10 +56,21 @@ alrededor del juego: lo pone Windows. La opción se apaga al salir; para arranca
 | *Disgaea PC* | ✅ Funciona |
 | *BLEACH Rebirth of Souls* | 🟡 A medias: a un usuario le sustituye bien los botones, pero falta probarlo a fondo. Usa Easy Anti-Cheat |
 
+### ¿Lo pruebas en otro juego?
+
+¡Toda ayuda es bienvenida! No podemos probar todos los juegos, así que si lo usas en otro, cuéntanos cómo va
+[abriendo un aviso (issue)](https://github.com/Amras95/Glifomando/issues/new), funcione o no. Trataremos de solucionar los problemas. Ayuda mucho incluir:
+
+- El nombre del juego y la versión de Glifomando.
+- Una captura con **Win + Impr Pant** donde se vean los botones que no cambia.
+- Si algo se cierra, el mensaje de error.
+
+Los avisos son públicos: tapa tu nombre o identificador de jugador si sale en la captura.
+
 ## Limitaciones
 
 - Ajustado con *Silver Palace* y *Disgaea PC* a 1920×1080. En otros juegos puede no reconocer algunos iconos.
-- No cambia la cruceta ni la dirección de los sticks.
+- La cruceta y las direcciones de los sticks se dejan como están, porque se entienden igual en los dos mandos.
 - Puede confundirse con letras sueltas o iconos parecidos fuera del juego: mejor pausarlo cuando no juegues.
 - Los símbolos no salen en capturas ni grabaciones si no activas «Visible al compartir pantalla».
 

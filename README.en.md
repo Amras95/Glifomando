@@ -56,10 +56,21 @@ around the game: Windows adds it. The option turns off when you exit; use `--com
 | *Disgaea PC* | ✅ Works |
 | *BLEACH Rebirth of Souls* | 🟡 Partly: one user reports the buttons are replaced correctly, but it needs more testing. Uses Easy Anti-Cheat |
 
+### Trying it in another game?
+
+All help is welcome! We cannot test every game, so if you use it in another one, tell us how it goes by
+[opening an issue](https://github.com/Amras95/Glifomando/issues/new), whether it works or not. We will try to fix any problems. It helps a lot to include:
+
+- The name of the game and the Glifomando version.
+- A screenshot taken with **Win + Print Screen** showing the buttons it does not change.
+- If something crashes, the error message.
+
+Issues are public: cover your player name or ID if it appears in the screenshot.
+
 ## Limitations
 
 - Tuned with *Silver Palace* and *Disgaea PC* at 1920×1080. Some icons may not be recognised in other games.
-- It does not change the D-pad or stick directions.
+- The D-pad and stick directions are left as they are, because they read the same on both controllers.
 - It can mistake single letters or similar icons outside the game: pause it when you are not playing.
 - The symbols do not show up in screenshots or recordings unless you turn on "Visible when sharing the screen".
 
