@@ -10,7 +10,7 @@ static class Program
     ///   --imagen entrada salida      convierte una captura guardada
     ///   --prueba carpeta             comprueba el detector
     ///   --diagnostico                mira la pantalla una vez y escribe lo que reconoce
-    ///   --parpadeo captura           mide la estabilidad de los iconos con una captura
+    ///   --parpadeo captura [opaco]   mide la estabilidad de los iconos con una captura (opaco: menús sin transparencia)
     ///   --log                        escribe lo que detecta
     /// </summary>
     [STAThread]
@@ -35,11 +35,11 @@ static class Program
             return 0;
         }
 
-        if (args is ["--parpadeo", var still])
+        if (args is ["--parpadeo", var still, ..])
         {
             using var file = new Bitmap(still);
             using var bmp = file.Clone(new Rectangle(Point.Empty, file.Size), System.Drawing.Imaging.PixelFormat.Format32bppArgb);
-            return SelfTest.Flicker(bmp);
+            return SelfTest.Flicker(bmp, args.Contains("opaco"));
         }
         if (args is ["--diagnostico"]) return Diagnose();
 

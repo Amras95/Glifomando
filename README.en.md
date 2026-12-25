@@ -11,6 +11,9 @@ recognises the Xbox buttons and draws the PlayStation ones on top. It does not m
 > **.NET 10 Desktop Runtime (x64) is required.** It is free and made by Microsoft: **[Download .NET](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe)** ([official page](https://dotnet.microsoft.com/download/dotnet/10.0)).
 > The program will not open without it. In return, it is under 1 MB.
 
+> [!WARNING]
+> **Not thoroughly tested with anti-cheat systems.** The program does not modify the game or give any advantage, but some anti-cheat could distrust it. **Close it before playing online** (pausing is not enough) and use it at your own risk.
+
 ![Before and after](docs/ejemplo.png)
 
 | Xbox | DualSense |
@@ -45,13 +48,20 @@ Normally only you can see the symbols. To let others see them, right-click the t
 Sharing the entire screen also shows your notifications and chats. On Windows 10 a yellow border may appear
 around the game: Windows adds it. The option turns off when you exit; use `--compartir` to start with it on.
 
+## Tested games
+
+| Game | Status |
+|---|---|
+| *Silver Palace* | ✅ Works |
+| *Disgaea PC* | ✅ Works |
+| *BLEACH Rebirth of Souls* | 🟡 Partly: one user reports the buttons are replaced correctly, but it needs more testing. Uses Easy Anti-Cheat |
+
 ## Limitations
 
-- Tuned with *Silver Palace* at 1920×1080. Some icons may not be recognised in other games.
+- Tuned with *Silver Palace* and *Disgaea PC* at 1920×1080. Some icons may not be recognised in other games.
 - It does not change the D-pad or stick directions.
 - It can mistake single letters or similar icons outside the game: pause it when you are not playing.
 - The symbols do not show up in screenshots or recordings unless you turn on "Visible when sharing the screen".
-- It only reads the screen, but some anti-cheat systems may distrust any overlay. Use it at your own risk.
 
 ## Building
 
@@ -64,7 +74,7 @@ Glifomando.exe --idioma en                    forces the language (es or en)
 Glifomando.exe --monitor 2                    uses another monitor
 Glifomando.exe --compartir                    starts visible when sharing the screen
 Glifomando.exe --imagen input.png output.png  converts a saved screenshot
-Glifomando.exe --parpadeo screenshot.png      measures how stable the icons are
+Glifomando.exe --parpadeo screenshot.png      measures how stable the icons are (add opaco if the menu is not see-through)
 Glifomando.exe --prueba folder                checks the detector with generated scenes
 ```
 

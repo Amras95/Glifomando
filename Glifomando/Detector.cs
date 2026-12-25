@@ -28,8 +28,12 @@ unsafe class Detector
 
     const string ViewIcon = "(view)", MenuIcon = "(menu)"; // iconos dibujados, no letras
     record Template(string C, float[] V, float Aspect);
-    static readonly Template[] Letters = BuildTemplates("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789?!+-<>".Select(c => c.ToString()).Concat([ViewIcon, MenuIcon]), N);
+    static readonly string[] Alphabet = [.. "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789?!+-<>".Select(c => c.ToString()), ViewIcon, MenuIcon];
+    static readonly Template[] Letters = BuildTemplates(Alphabet, N);
     static readonly Template[] Faces = [.. Letters.Where(t => ToFace(t.C) != null)];
+    // Con trazo fino, solo para letras claras con reborde: en el resto daría más falsos positivos.
+    static readonly Template[] LightLetters = [.. Letters, .. BuildTemplates(Alphabet, N, thin: true)];
+    static readonly Template[] LightFaces = [.. LightLetters.Where(t => ToFace(t.C) != null)];
     static readonly Template[] Shoulders = BuildTemplates(["LB", "RB", "LT", "RT", "LS", "RS"], Wide);
     static readonly Template[] Words = BuildTemplates(
         "LRDPBFIEHKUCOGTN".SelectMany(a => "BTSPDREIFKLVOHN1238".Select(b => $"{a}{b}")), Wide);
@@ -264,15 +268,20 @@ unsafe class Detector
         Hit? best = null;
         foreach (var (ring, inner) in DiscRadii)
             if (ReadDisc(px, stride, new RectangleF(x0[i], y0[i], w, h), ring, inner) is Hit hit && (best is not { } o || hit.Score > o.Score)) best = hit;
-        if (best is { } found) return found with { Box = GrowToRim(px, stride, found.Box, true) };
+        if (best is { Weak: false } found) return found with { Box = GrowToRim(px, stride, found.Box, true) };
 
         // Aros muy finos: la letra llega casi hasta el borde y no queda sitio para medir el fondo
         // en un anillo, así que se toma el color más común del interior.
         var box = new RectangleF(x0[i], y0[i], w, h);
-        if (R > 30 || InnerColour(px, stride, cx, cy, R * 0.8f) is not { } bg) return null;
+        if (R > 30 || InnerColour(px, stride, cx, cy, R * 0.8f) is not { } bg) return best is { } weak ? weak with { Box = GrowToRim(px, stride, weak.Box, true) } : null;
         foreach (float inner in new[] { 0.84f, 0.97f })
             if (ReadDisc(px, stride, box, 0, inner, bg) is Hit hit && (best is not { } o || hit.Score > o.Score)) best = hit;
-        return best is { } thin ? thin with { Box = GrowToRim(px, stride, box, true) } : null;
+        if (best is { Weak: false } thin) return thin with { Box = GrowToRim(px, stride, box, true) };
+
+        // Letras claras con reborde oscuro: se cuenta solo lo más claro que el fondo, para dejar fuera el reborde.
+        foreach (float inner in new[] { 0.72f, 0.84f })
+            if (ReadDisc(px, stride, box, 0, inner, bg, light: true) is Hit hit && (best is not { } o || hit.Score > o.Score)) best = hit;
+        return best is { } lit ? lit with { Box = GrowToRim(px, stride, box, true) } : null;
     }
 
     /// <summary>Color mediano dentro de un círculo.</summary>
@@ -327,7 +336,7 @@ unsafe class Detector
 
     static readonly (float ring, float inner)[] DiscRadii = [(0.74f, 0.72f), (0.80f, 0.78f), (0.66f, 0.68f)];
 
-    Hit? ReadDisc(byte* px, int stride, RectangleF disc, float ring, float inner, (int b, int g, int r)? colour = null)
+    Hit? ReadDisc(byte* px, int stride, RectangleF disc, float ring, float inner, (int b, int g, int r)? colour = null, bool light = false)
     {
         float cx = disc.X + disc.Width / 2, cy = disc.Y + disc.Height / 2, R = (disc.Width + disc.Height) / 4, lim = R * R * inner * inner;
         if ((colour ?? Ring(px, stride, cx, cy, R * ring, 32)) is not { } bg) return null;
@@ -336,20 +345,28 @@ unsafe class Detector
         {
             float dx = ox + x + 0.5f - cx, dy = oy + y + 0.5f - cy;
             return dx * dx + dy * dy < lim;
-        });
+        }, light);
         if (mask == null) return null;
         if (InkBox(mask, side, 0, side) is not { } b) return null;
         if (b.Height < 0.5f * R || b.Height > (colour == null ? 1.42f : 1.7f) * R) return null;
         if (Math.Abs(ox + b.X + b.Width / 2f - cx) > 0.2f * R || Math.Abs(oy + b.Y + b.Height / 2f - cy) > 0.22f * R) return null;
         // Primero solo los botones; el alfabeto entero, únicamente si se parece a alguno.
-        if (Classify(mask, side, b, Faces, N).Item2 < 0.80f - Slack) return null;
-        var (c, score) = Classify(mask, side, b, Letters, N);
-        if (Debug) Console.WriteLine($"  disco {disc} tinta {b} -> {c} {score:0.00}");
+        if (Classify(mask, side, b, light ? LightFaces : Faces, N).Item2 < 0.80f - Slack) return null;
+        var (c, score) = Classify(mask, side, b, light ? LightLetters : Letters, N);
+        if (Debug) Console.WriteLine($"  disco{(light ? " claro" : "")} {disc} tinta {b} -> {c} {score:0.00}");
         if (score < 0.80f - Slack || ToFace(c) is not { } button) return null;
+        if (light && button is (Button.View or Button.Menu)) return null; // tres rayas tenues aparecen en cualquier fondo
         return new Hit(button, disc, score, score < 0.80f);
     }
 
     Hit? TryShoulder(byte* px, int stride, int i, int w, int h, int rim = 0)
+    {
+        var plain = ReadShoulder(px, stride, i, w, h, rim, false);
+        if (plain is { Weak: false } || h < 26) return plain; // más pequeño puede ser texto con reborde (el "IT" de "HIT" parece LT)
+        return ReadShoulder(px, stride, i, w, h, 2, true) is { } lit && (plain is not { } p || lit.Score > p.Score) ? lit : plain;
+    }
+
+    Hit? ReadShoulder(byte* px, int stride, int i, int w, int h, int rim, bool light)
     {
         if (w < 18 || h < 12 || w > 2.9f * h || w < 0.85f * h || h > 90) return null;
         int covered = 0;
@@ -368,6 +385,7 @@ unsafe class Detector
         int ox = x0[i] + mx, oy = y0[i] + my;
         if (iw < 10 || ih < 7) return null;
         var bg = Median(px, stride, ox, oy, iw, ih);
+        if (light && Math.Max(bg.b, Math.Max(bg.g, bg.r)) > 150) return null; // sobre claro no hay letra más clara que leer
         // Solo cuenta lo que queda dentro de la silueta (fuera están el borde y el fondo).
         var left = new int[h]; var right = new int[h];
         for (int y = 0; y < h; y++) RowSpan(i, y, out left[y], out right[y]);
@@ -382,11 +400,11 @@ unsafe class Detector
             int l = int.MaxValue, r = -1;
             for (int k = Math.Max(0, my + y - 2); k <= Math.Min(h - 1, my + y + 2); k++) { l = Math.Min(l, left[k]); r = Math.Max(r, right[k]); }
             return x + mx >= l + rim && x + mx <= r - rim;
-        });
+        }, light);
         if (mask == null) return null;
         if (InkBox(mask, iw, 0, iw) is not { } t || t.Height < 0.28f * h || t.Width < 0.9f * t.Height) return null;
 
-        if (Debug) Console.WriteLine($"  placa {x0[i]},{y0[i]} {w}x{h} tinta {t} -> {Classify(mask, iw, t, Shoulders, Wide)}");
+        if (Debug) Console.WriteLine($"  placa{(light ? " clara" : "")} {x0[i]},{y0[i]} {w}x{h} tinta {t} -> {Classify(mask, iw, t, Shoulders, Wide)}");
         // Se lee la palabra entera: en "LT" las letras se solapan y no se pueden separar.
         // Primero solo las que interesan; el resto (muchas) sirve para confirmar que no es otra.
         float need = plate ? 0.72f : 0.62f; // la forma de T ya es una pista fuerte
@@ -457,11 +475,12 @@ unsafe class Detector
         return (b[b.Count / 2], g[g.Count / 2], r[r.Count / 2]);
     }
 
-    /// <summary>Cuánto se diferencia cada píxel del fondo, de 0 a 1. null si no hay contraste.</summary>
-    float[]? InkMask(byte* px, int stride, int ox, int oy, int w, int h, (int b, int g, int r) bg, Func<int, int, bool>? inside)
+    /// <summary>Cuánto se diferencia cada píxel del fondo (o, con light, cuánto más claro es), de 0 a 1. null si no hay contraste.</summary>
+    float[]? InkMask(byte* px, int stride, int ox, int oy, int w, int h, (int b, int g, int r) bg, Func<int, int, bool>? inside, bool light = false)
     {
         if (ox < 0 || oy < 0 || ox + w > width || oy + h > height) return null;
         var m = new float[w * h];
+        int bgTop = Math.Max(bg.b, Math.Max(bg.g, bg.r)); // el canal más intenso: el naranja sobre rojo apenas cambia de luminosidad
         Span<int> histogram = stackalloc int[256];
         histogram.Clear();
         for (int y = 0; y < h; y++)
@@ -469,13 +488,13 @@ unsafe class Detector
             {
                 if (inside != null && !inside(x, y)) continue;
                 byte* p = px + (long)(oy + y) * stride + (ox + x) * 4;
-                int d = Math.Max(Math.Abs(p[0] - bg.b), Math.Max(Math.Abs(p[1] - bg.g), Math.Abs(p[2] - bg.r)));
+                int d = light ? Math.Max(0, Math.Max(p[0], Math.Max(p[1], p[2])) - bgTop) : Math.Max(Math.Abs(p[0] - bg.b), Math.Max(Math.Abs(p[1] - bg.g), Math.Abs(p[2] - bg.r)));
                 m[y * w + x] = d;
                 histogram[d]++;
             }
         int top = 255; // percentil 95: el color pleno de la letra
         for (int left = m.Length / 20; top > 0 && (left -= histogram[top]) >= 0;) top--;
-        if (top < 55) return null;
+        if (top < (light ? 36 : 55)) return null;
         for (int i = 0; i < m.Length; i++) m[i] = Math.Min(1, m[i] / (float)top);
         return m;
     }
@@ -556,10 +575,10 @@ unsafe class Detector
         g.DrawRectangle(pen, 58, 58, 82, 62);
     }
 
-    static Template[] BuildTemplates(IEnumerable<string> texts, int cols)
+    static Template[] BuildTemplates(IEnumerable<string> texts, int cols, bool thin = false)
     {
         var list = new List<Template>();
-        (string, FontStyle)[] fonts =
+        (string, FontStyle)[] fonts = thin ? [("Segoe UI", FontStyle.Regular), ("Arial", FontStyle.Regular)] :
         [
             ("Segoe UI", FontStyle.Bold), ("Segoe UI Semibold", FontStyle.Regular), ("Arial", FontStyle.Bold),
             ("Bahnschrift", FontStyle.Regular), ("Verdana", FontStyle.Bold), ("Tahoma", FontStyle.Bold), ("Trebuchet MS", FontStyle.Bold),

@@ -1,8 +1,8 @@
 ## 🆕 Novedades / What's new
 
-**ES:** Nueva opción **Visible al compartir pantalla**, en el menú del triángulo junto al reloj. Con ella, los demás también ven los símbolos en Discord u OBS. Comparte la **pantalla entera**, no solo el juego.
+**ES:** Reconoce los botones con letras de reborde oscuro, como los de *Disgaea PC*. Los README incluyen ahora una lista de juegos probados.
 
-**EN:** New option **Visible when sharing the screen**, in the menu of the triangle next to the clock. It lets others see the symbols on Discord or OBS too. Share your **entire screen**, not just the game.
+**EN:** Recognises buttons whose letters have a dark outline, like those in *Disgaea PC*. The READMEs now include a list of tested games.
 
 ## ⚠️ Requisito / Requirement
 
@@ -15,3 +15,11 @@
 **ES:** Descarga `Glifomando.exe`, pon el juego en ventana sin bordes y ábrelo. Windows puede avisar de que es un programa desconocido, porque no está firmado.
 
 **EN:** Download `Glifomando.exe`, set your game to borderless window and run it. Windows may warn about an unknown app, because it is not signed.
+
+---
+
+## 🛡️ Anti-cheat
+
+**ES:** **No está probado a fondo con sistemas anti-cheat.** El programa no modifica el juego ni da ventaja, pero algún anti-cheat podría desconfiar de él. **Ciérralo antes de jugar online** (pausarlo no basta) y úsalo bajo tu responsabilidad.
+
+**EN:** **Not thoroughly tested with anti-cheat systems.** The program does not modify the game or give any advantage, but some anti-cheat could distrust it. **Close it before playing online** (pausing is not enough) and use it at your own risk.

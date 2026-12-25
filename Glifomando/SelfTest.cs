@@ -103,9 +103,11 @@ static class SelfTest
     }
 
     /// <summary>Simula vídeo a partir de una captura (ruido y cambios de luz) y cuenta apariciones, cortes y saltos.</summary>
-    public static unsafe int Flicker(Bitmap image)
+    public static unsafe int Flicker(Bitmap image, bool opaque)
     {
         const int Frames = 120;
+        float ghost = opaque ? 0 : 0.2f, pulse = opaque ? 0.1f : 0.25f; // opaque: menús sin transparencia, con menos ruido
+        int grain = opaque ? 2 : 7;
         var rnd = new Random(3);
         var detector = new Detector(image.Width, image.Height);
         var tracker = new Tracker();
@@ -113,19 +115,19 @@ static class SelfTest
         var stats = new SortedDictionary<string, (int seen, int cuts, int jumps)>();
         var scores = new SortedDictionary<string, (float min, int strong)>();
         var noise = new sbyte[100003];
-        for (int i = 0; i < noise.Length; i++) noise[i] = (sbyte)rnd.Next(-7, 8);
+        for (int i = 0; i < noise.Length; i++) noise[i] = (sbyte)rnd.Next(-grain, grain + 1);
         using var original = (Bitmap)image.Clone();
         var clean = original.LockBits(new Rectangle(Point.Empty, original.Size), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
         for (int f = 0; f < Frames; f++)
         {
             using var frame = (Bitmap)image.Clone();
             var d = frame.LockBits(new Rectangle(Point.Empty, frame.Size), ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
-            float light = 1 + 0.25f * MathF.Sin(f * 0.21f);
+            float light = 1 + pulse * MathF.Sin(f * 0.21f);
             byte* src = (byte*)clean.Scan0; // otra zona de la imagen que se desplaza por detrás, como si el icono fuera translúcido
             int shift = (300 + f * 7) * 4 + (200 + f * 3) * d.Stride, total = d.Stride * d.Height;
             byte* p = (byte*)d.Scan0;
             for (int i = 0; i < total; i++)
-                if (i % 4 != 3) p[i] = (byte)Math.Clamp(p[i] * light + 0.2f * (src[(i + shift) % total] - 40) + noise[(i + f * 7919) % noise.Length], 0, 255);
+                if (i % 4 != 3) p[i] = (byte)Math.Clamp(p[i] * light + ghost * (src[(i + shift) % total] - 40) + noise[(i + f * 7919) % noise.Length], 0, 255);
             var raw = detector.Detect(p, d.Stride);
             foreach (var h in raw)
             {

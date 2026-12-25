@@ -11,6 +11,9 @@ reconoce los botones de Xbox y dibuja encima los de PlayStation. No modifica el 
 > **Hace falta .NET 10 Desktop Runtime (x64)**, gratuito y de Microsoft: **[Descargar .NET](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe)** ([página oficial](https://dotnet.microsoft.com/download/dotnet/10.0)).
 > Sin él, el programa no se abre. A cambio, ocupa menos de 1 MB.
 
+> [!WARNING]
+> **No está probado a fondo con sistemas anti-cheat.** El programa no modifica el juego ni da ventaja, pero algún anti-cheat podría desconfiar de él. **Ciérralo antes de jugar online** (pausarlo no basta) y úsalo bajo tu responsabilidad.
+
 ![Antes y después](docs/ejemplo.png)
 
 | Xbox | DualSense |
@@ -45,13 +48,20 @@ Normalmente los símbolos solo los ves tú. Para que los vean los demás, haz cl
 Al compartir la pantalla entera también se ven tus notificaciones y chats. En Windows 10 puede aparecer un borde amarillo
 alrededor del juego: lo pone Windows. La opción se apaga al salir; para arrancar con ella, usa `--compartir`.
 
+## Juegos probados
+
+| Juego | Estado |
+|---|---|
+| *Silver Palace* | ✅ Funciona |
+| *Disgaea PC* | ✅ Funciona |
+| *BLEACH Rebirth of Souls* | 🟡 A medias: a un usuario le sustituye bien los botones, pero falta probarlo a fondo. Usa Easy Anti-Cheat |
+
 ## Limitaciones
 
-- Ajustado con *Silver Palace* a 1920×1080. En otros juegos puede no reconocer algunos iconos.
+- Ajustado con *Silver Palace* y *Disgaea PC* a 1920×1080. En otros juegos puede no reconocer algunos iconos.
 - No cambia la cruceta ni la dirección de los sticks.
 - Puede confundirse con letras sueltas o iconos parecidos fuera del juego: mejor pausarlo cuando no juegues.
 - Los símbolos no salen en capturas ni grabaciones si no activas «Visible al compartir pantalla».
-- Solo lee la pantalla, pero algunos sistemas anti-cheat pueden desconfiar de cualquier overlay. Úsalo bajo tu responsabilidad.
 
 ## Compilar
 
@@ -64,7 +74,7 @@ Glifomando.exe --idioma en                    fuerza el idioma (es o en)
 Glifomando.exe --monitor 2                    usa otro monitor
 Glifomando.exe --compartir                    arranca visible al compartir pantalla
 Glifomando.exe --imagen entrada.png sal.png   convierte una captura guardada
-Glifomando.exe --parpadeo captura.png         mide la estabilidad de los iconos
+Glifomando.exe --parpadeo captura.png         mide la estabilidad de los iconos (añade opaco si el menú no es transparente)
 Glifomando.exe --prueba carpeta               comprueba el detector con escenas generadas
 ```
 
