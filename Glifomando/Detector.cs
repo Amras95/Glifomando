@@ -15,7 +15,7 @@ namespace Glifomando;
 unsafe class Detector
 {
     const int N = 20, Wide = 32; // alto de las plantillas; ancho de las de dos letras
-    const int Strips = 4;        // núcleos que usa como mucho
+    const int Strips = 2;        // núcleos que usa como mucho
     const int Tolerance = 12;    // diferencia máxima entre píxeles vecinos de una misma región
     const float Slack = 0.12f;   // margen por debajo del umbral que aún vale para mantener un icono
     const int MinDisc = 15, MaxDisc = 140;

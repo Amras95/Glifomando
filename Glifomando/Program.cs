@@ -49,6 +49,9 @@ static class Program
         using var single = new Mutex(true, "Glifomando", out bool first);
         if (!first) { MessageBox.Show(Texts.AlreadyRunning, "Glifomando"); return 1; }
 
+        // Todo el programa, también los hilos auxiliares, cede el paso al juego.
+        System.Diagnostics.Process.GetCurrentProcess().PriorityClass = System.Diagnostics.ProcessPriorityClass.BelowNormal;
+
         var screen = Screen.PrimaryScreen!;
         int m = Array.IndexOf(args, "--monitor");
         if (m >= 0 && m + 1 < args.Length && int.TryParse(args[m + 1], out int n) && n >= 1 && n <= Screen.AllScreens.Length)

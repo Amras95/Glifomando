@@ -1,8 +1,8 @@
 ## 🆕 Novedades / What's new
 
-**ES:** Reconoce los botones con letras de reborde oscuro, como los de *Disgaea PC*. Los README incluyen ahora una lista de juegos probados.
+**ES:** Gasta alrededor de la mitad de procesador y cede el paso al juego. Reconoce los mismos botones. A cambio, los símbolos pueden tardar una décima de segundo más en salir.
 
-**EN:** Recognises buttons whose letters have a dark outline, like those in *Disgaea PC*. The READMEs now include a list of tested games.
+**EN:** Uses about half the CPU and gives way to the game. It recognises the same buttons. In exchange, symbols may take a tenth of a second longer to appear.
 
 ## ⚠️ Requisito / Requirement
 

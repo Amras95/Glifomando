@@ -42,7 +42,7 @@ unsafe sealed class ScreenGrabber : IDisposable
 /// </summary>
 class Tracker
 {
-    const int Hold = 6, Settle = 4;
+    const int Hold = 4, Settle = 2; // en lecturas: unas tres décimas de segundo como mucho
     class Track { public Hit Hit; public int Seen, Missed, Moved; }
     readonly List<Track> tracks = new();
 
@@ -68,6 +68,9 @@ class Tracker
         return tracks.Where(t => t.Seen >= 2).Select(t => t.Hit).ToList();
     }
 
+    /// <summary>¿Hay algún símbolo visto una sola vez, pendiente de confirmar?</summary>
+    public bool Waiting => tracks.Any(t => t.Seen < 2);
+
     public void Clear() => tracks.Clear();
 
     static float Distance(Hit a, Hit b)
@@ -80,7 +83,9 @@ class Tracker
 /// <summary>Ventana transparente, siempre encima y que deja pasar los clics.</summary>
 unsafe class Overlay : Form
 {
-    const int FrameMs = 25; // como mucho ~40 análisis por segundo
+    // El juego va primero: unas 12 lecturas por segundo y, si una cuesta mucho, se descansa al menos lo mismo que ha tardado.
+    // Cuando aparece un símbolo nuevo se mira otra vez enseguida, porque hacen falta dos lecturas para mostrarlo.
+    const int FrameMs = 80, ConfirmMs = 25;
     readonly Rectangle area;
     readonly bool log;
     readonly NotifyIcon tray;
@@ -183,6 +188,7 @@ unsafe class Overlay : Form
             List<Hit> raw = [], shown = [];
             var clock = new Stopwatch();
             int frame = 0;
+            bool hurried = false; // solo una lectura rápida seguida: un falso positivo que va y viene no acelera el resto
             while (!stop.IsCancellationRequested)
             {
                 if (paused) { tracker.Clear(); shown = []; Thread.Sleep(100); continue; }
@@ -224,8 +230,10 @@ unsafe class Overlay : Form
                     }
                 }
                 // Algunos juegos se ponen encima al coger el foco: volvemos a subir.
-                if (frame++ % 40 == 0) BeginInvoke(() => Native.SetWindowPos(Handle, -1, 0, 0, 0, 0, 0x13));
-                Thread.Sleep(Math.Max(2, FrameMs - (int)clock.ElapsedMilliseconds));
+                if (frame++ % 12 == 0) BeginInvoke(() => Native.SetWindowPos(Handle, -1, 0, 0, 0, 0, 0x13));
+                hurried = !hurried && tracker.Waiting;
+                int spent = (int)clock.ElapsedMilliseconds;
+                Thread.Sleep(Math.Max(hurried ? 2 : spent, (hurried ? ConfirmMs : FrameMs) - spent));
             }
         }
         catch (InvalidOperationException) when (stop.IsCancellationRequested || IsDisposed) { }
